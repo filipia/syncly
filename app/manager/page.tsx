@@ -1,253 +1,547 @@
 'use client';
 
-import { useState } from 'react';
-import { Header } from '@/components/Header';
+import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useStore } from '@/store';
-import type { Curriculum } from '@/lib/types';
-import { sampleCurriculum } from '@/lib/sampleCurriculum';
-import {
-  Loader2,
-  Sparkles,
-  CheckCircle2,
-  ChevronDown,
-  ChevronRight,
-  FileText,
-  AlertCircle,
-  FileDown,
-  Zap,
-} from 'lucide-react';
+import { TopBar } from '@/components/TopBar';
+import { CourseEditor } from '@/components/CourseEditor';
+import { Icon } from '@/components/Icon';
+import { streamNDJSON } from '@/lib/stream';
+import type { Source, SourceKind, Curriculum } from '@/lib/types';
+
+const DEMO_DOC = `ACME SALES PLAYBOOK · Q2 2026
+
+Our Mission
+Acme helps mid-market revenue teams ship outcomes, not dashboards. We believe the best sales organizations are built on trust, honesty, and customer-aligned speed.
+
+Operating Principles
+1. We earn trust in small moments.
+2. We are honest about what we don't know.
+3. We move at the speed of the customer's problem, not our quarter.
+
+Ideal Customer Profile
+We sell to mid-market SaaS companies between 200 and 2,000 employees with a dedicated RevOps function.
+
+Pricing
+- Starter: $18k ARR (up to 10 seats)
+- Standard: $40k ARR (up to 25 seats)
+- Enterprise: $90k+ ARR
+
+Methodology: MEDDPICC
+Metrics, Economic Buyer, Decision Criteria, Decision Process, Paper Process, Identify Pain, Champion, Competition.`;
+
+type Phase = 'idle' | 'generating' | 'done';
+type LogLine = { kind: 'ok' | 'live' | 'done' | 'error'; text: string; ts: string };
+type DayStream = { num: number; title: string; modules: number; practice?: boolean };
 
 export default function ManagerPage() {
-  const curriculum = useStore((s) => s.curriculum);
-  const setCurriculum = useStore((s) => s.setCurriculum);
-
-  const [roleName, setRoleName] = useState('Sales');
-  const [companyName, setCompanyName] = useState('Acme Inc');
-  const [doc, setDoc] = useState('');
-  const [loading, setLoading] = useState(false);
+  const router = useRouter();
+  const { brief, setBrief, sources, setSources, curriculum, setCurriculum } = useStore();
+  const [doc, setDoc] = useState(DEMO_DOC);
+  const [phase, setPhase] = useState<Phase>(curriculum ? 'done' : 'idle');
+  const [log, setLog] = useState<LogLine[]>([]);
+  const [days, setDays] = useState<DayStream[]>([]);
+  const [addingSource, setAddingSource] = useState(false);
+  const [newKind, setNewKind] = useState<SourceKind>('url');
+  const [newVal, setNewVal] = useState('');
+  const [ingesting, setIngesting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const logRef = useRef<HTMLDivElement>(null);
+  const outputRef = useRef<HTMLDivElement>(null);
 
-  async function loadSampleDoc() {
-    setError(null);
+  // Seed the paste source if empty
+  useEffect(() => {
+    if (sources.length === 0 && doc.trim()) {
+      setSources([
+        {
+          id: 's-paste',
+          kind: 'paste',
+          label: 'Pasted playbook',
+          meta: `Main document · ${wordCount(doc)} words`,
+          text: doc,
+        },
+      ]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
+  }, [log]);
+
+  useEffect(() => {
+    // Keep paste source synced with doc textarea
+    setSources((prev) => {
+      const idx = prev.findIndex((s) => s.id === 's-paste');
+      const updated: Source = {
+        id: 's-paste',
+        kind: 'paste',
+        label: 'Pasted playbook',
+        meta: `Main document · ${wordCount(doc)} words`,
+        text: doc,
+      };
+      if (idx === -1) return [updated, ...prev];
+      const copy = prev.slice();
+      copy[idx] = updated;
+      return copy;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doc]);
+
+  async function loadSamplePlaybook() {
     try {
       const res = await fetch('/demo-doc.txt');
-      if (!res.ok) throw new Error(`Failed to load sample doc (${res.status})`);
-      const text = await res.text();
-      setDoc(text);
-      setRoleName('Sales');
-      setCompanyName('Acme Inc');
-      setToast('Loaded Acme Sales Playbook into the textarea.');
-      setTimeout(() => setToast(null), 3000);
+      if (!res.ok) throw new Error(`Failed to load sample (${res.status})`);
+      setDoc(await res.text());
     } catch (e: any) {
-      setError(e.message ?? String(e));
+      setError(e.message);
     }
-  }
-
-  function loadSampleCurriculum() {
-    setCurriculum(sampleCurriculum);
-    setRoleName(sampleCurriculum.roleName);
-    setCompanyName(sampleCurriculum.companyName);
-    setToast('Loaded pre-built sample curriculum. Switch to the learner view to try it.');
-    setTimeout(() => setToast(null), 4000);
   }
 
   async function generate() {
-    if (!doc.trim()) {
-      setError('Paste a company document first.');
+    const combined = combinedText(sources, doc);
+    if (!combined.trim()) {
+      setError('Paste a document or add a source first.');
       return;
     }
     setError(null);
-    setLoading(true);
+    setPhase('generating');
+    setLog([]);
+    setDays([]);
+    setTimeout(
+      () => outputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+      50
+    );
     try {
-      const res = await fetch('/api/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ roleName, companyName, doc }),
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || `Generation failed (${res.status})`);
-      }
-      const data: Curriculum = await res.json();
-      setCurriculum(data);
-      setToast(`Generated ${data.days?.length ?? 0}-day curriculum for ${roleName} at ${companyName}.`);
-      setTimeout(() => setToast(null), 4000);
+      await streamNDJSON(
+        '/api/generate',
+        { brief, doc: combined },
+        (event) => {
+          if (event.kind === 'log') {
+            setLog((l) => [
+              ...l,
+              { kind: event.status ?? 'ok', text: event.text, ts: ts() },
+            ]);
+          } else if (event.kind === 'day') {
+            setDays((d) => {
+              if (d.some((x) => x.num === event.num)) return d;
+              return [...d, { num: event.num, title: event.title, modules: event.modules, practice: event.practice }];
+            });
+          } else if (event.kind === 'final') {
+            const c = { ...event.curriculum, sources } as Curriculum;
+            setCurriculum(c);
+            setPhase('done');
+          } else if (event.kind === 'error') {
+            setLog((l) => [...l, { kind: 'error', text: event.message, ts: ts() }]);
+            setError(event.message);
+            setPhase('idle');
+          }
+        }
+      );
     } catch (e: any) {
-      setError(e.message ?? String(e));
-    } finally {
-      setLoading(false);
+      setError(e.message);
+      setPhase('idle');
     }
   }
 
+  async function addSource() {
+    if (!newVal.trim() && newKind !== 'pdf') return;
+    setError(null);
+    if (newKind === 'url') {
+      setIngesting(true);
+      try {
+        const res = await fetch('/api/ingest-url', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: newVal.trim() }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `Fetch failed (${res.status})`);
+        setSources((prev) => [
+          ...prev,
+          {
+            id: `s-${Date.now()}`,
+            kind: 'url',
+            label: newVal.trim(),
+            meta: data.meta,
+            text: data.text,
+          },
+        ]);
+        setNewVal('');
+        setAddingSource(false);
+      } catch (e: any) {
+        setError(`URL fetch: ${e.message}`);
+      } finally {
+        setIngesting(false);
+      }
+    } else if (newKind === 'pdf') {
+      const input = document.getElementById('pdf-file-input') as HTMLInputElement | null;
+      const file = input?.files?.[0];
+      if (!file) {
+        setError('Choose a PDF first.');
+        return;
+      }
+      setIngesting(true);
+      try {
+        const form = new FormData();
+        form.append('file', file);
+        const res = await fetch('/api/ingest-pdf', { method: 'POST', body: form });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `PDF parse failed (${res.status})`);
+        setSources((prev) => [
+          ...prev,
+          {
+            id: `s-${Date.now()}`,
+            kind: 'pdf',
+            label: file.name,
+            meta: data.meta,
+            text: data.text,
+          },
+        ]);
+        setNewVal('');
+        setAddingSource(false);
+      } catch (e: any) {
+        setError(`PDF: ${e.message}`);
+      } finally {
+        setIngesting(false);
+      }
+    } else {
+      // gdoc / notion: visual chip only
+      const meta =
+        newKind === 'gdoc'
+          ? 'Google Doc · shared with Syncly'
+          : 'Notion · 12 pages indexed';
+      setSources((prev) => [
+        ...prev,
+        {
+          id: `s-${Date.now()}`,
+          kind: newKind,
+          label: newVal.trim() || (newKind === 'gdoc' ? 'Untitled Google Doc' : 'Notion workspace'),
+          meta,
+        },
+      ]);
+      setNewVal('');
+      setAddingSource(false);
+    }
+  }
+
+  function removeSource(id: string) {
+    setSources((prev) => prev.filter((s) => s.id !== id));
+  }
+
+  function openAsLearner() {
+    useStore.getState().setPersona('learner');
+    router.push('/learner');
+  }
+
   return (
-    <>
-      <Header subtitle="Manager" />
-      <main className="max-w-6xl mx-auto px-6 py-8">
-        <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900">Build your onboarding curriculum</h1>
-            <p className="text-slate-600 mt-1">
-              Paste any company document. Syncly will generate a 5-day program grounded in it.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button
-              onClick={loadSampleDoc}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-sm transition"
-            >
-              <FileDown className="w-3.5 h-3.5" />
-              Load sample doc
-            </button>
-            <button
-              onClick={loadSampleCurriculum}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-sm transition"
-            >
-              <Zap className="w-3.5 h-3.5" />
-              Load sample curriculum
-            </button>
-          </div>
+    <div className="app">
+      <TopBar persona="manager" />
+      <div className="manager-page manager-v2">
+        <div className="mgr-strip">
+          <span className="mgr-strip-dot" />
+          <strong>Design a curriculum</strong>
+          <span className="mgr-strip-sep">·</span>
+          <span className="mgr-strip-meta">
+            Tell Syncly about the hire and paste what they need to know. We&apos;ll build 5 days
+            grounded in your docs.
+          </span>
+          <span className="chip chip-mint mgr-strip-chip">SONNET 4.6</span>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-4 mb-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Role</label>
-            <input
-              value={roleName}
-              onChange={(e) => setRoleName(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none bg-white"
-            />
+        <div className="panel mgr-form">
+          <div className="panel-head">
+            <h3>Curriculum brief</h3>
+            <span className="eyebrow">STEP 1 · ABOUT THE HIRE</span>
           </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Company</label>
-            <input
-              value={companyName}
-              onChange={(e) => setCompanyName(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none bg-white"
-            />
-          </div>
-          <div className="flex items-end">
-            <button
-              onClick={generate}
-              disabled={loading || !doc.trim()}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-medium transition shadow-sm"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  Generating…
-                </>
-              ) : (
-                <>
-                  <Sparkles className="w-4 h-4" />
-                  Generate 5-Day Curriculum
-                </>
-              )}
-            </button>
-          </div>
-        </div>
+          <div className="panel-body">
+            <div className="form-grid">
+              <div className="field">
+                <label>Role name</label>
+                <input
+                  value={brief.roleName}
+                  onChange={(e) => setBrief({ roleName: e.target.value })}
+                  placeholder="e.g. Account Executive"
+                />
+              </div>
+              <div className="field">
+                <label>Company</label>
+                <input
+                  value={brief.companyName}
+                  onChange={(e) => setBrief({ companyName: e.target.value })}
+                />
+              </div>
+              <div className="field full">
+                <label>Experience level</label>
+                <div className="seg-ctrl wide">
+                  {(['Entry', 'Mid-level', 'Senior', 'Lead'] as const).map((lv) => (
+                    <button
+                      key={lv}
+                      type="button"
+                      className={brief.level === lv ? 'on' : ''}
+                      onClick={() => setBrief({ level: lv })}
+                    >
+                      {lv}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="field full">
+                <label>Goals & expectations for day 30</label>
+                <textarea
+                  rows={3}
+                  value={brief.goals}
+                  onChange={(e) => setBrief({ goals: e.target.value })}
+                  placeholder="What does success look like by the end of month one?"
+                />
+              </div>
+            </div>
 
-        <label className="block text-sm font-medium text-slate-700 mb-1.5">
-          Company document
-        </label>
-        <textarea
-          value={doc}
-          onChange={(e) => setDoc(e.target.value)}
-          placeholder="Paste your company playbook, sales guide, onboarding handbook, product overview, etc."
-          rows={14}
-          className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none bg-white font-mono text-sm"
-        />
-        <div className="text-xs text-slate-500 mt-1">
-          {doc.length.toLocaleString()} characters{doc.length > 12000 ? ' (first 12,000 used)' : ''}
-        </div>
-
-        {error && (
-          <div className="mt-4 flex items-start gap-2 p-3 bg-red-50 border border-red-200 text-red-800 rounded-lg">
-            <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
-            <div className="text-sm">{error}</div>
-          </div>
-        )}
-
-        {toast && (
-          <div className="mt-4 flex items-start gap-2 p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg">
-            <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
-            <div className="text-sm">{toast}</div>
-          </div>
-        )}
-
-        {curriculum && (
-          <section className="mt-10">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-slate-900">Generated curriculum</h2>
-              <span className="text-sm text-slate-500">
-                {curriculum.roleName} · {curriculum.companyName}
+            <div className="rule" />
+            <div className="panel-subhead">
+              <span className="eyebrow">STEP 2 · COMPANY KNOWLEDGE</span>
+              <span className="muted" style={{ fontSize: 12.5 }}>
+                Paste text, add links, or upload files — Syncly reads all of them.
               </span>
             </div>
-            <div className="space-y-3">
-              {curriculum.days?.map((d) => <DayCard key={d.dayNumber} day={d} />)}
+
+            <div className="field">
+              <label>
+                Paste your main playbook, wiki, or SOP
+                <button
+                  type="button"
+                  className="btn ghost sm"
+                  onClick={loadSamplePlaybook}
+                  style={{ marginLeft: 10, fontSize: 11.5 }}
+                >
+                  Load sample playbook
+                </button>
+              </label>
+              <textarea
+                rows={8}
+                value={doc}
+                onChange={(e) => setDoc(e.target.value)}
+                placeholder="Paste anything — Syncly will structure it."
+              />
             </div>
-            {curriculum.roleplayScenario && (
-              <div className="mt-4 p-4 bg-white border border-slate-200 rounded-xl">
-                <div className="flex items-center gap-2 text-slate-900 font-medium">
-                  <FileText className="w-4 h-4 text-indigo-600" />
-                  Roleplay scenario
+
+            <div className="sources-block">
+              <div className="sources-head">
+                <span className="eyebrow">ADDITIONAL SOURCES</span>
+                <span className="muted" style={{ fontSize: 12 }}>
+                  {sources.length} attached
+                </span>
+              </div>
+              <div className="sources-list">
+                {sources.map((s) => (
+                  <div key={s.id} className="src-chip" data-kind={s.kind}>
+                    <span className="src-icon">
+                      <Icon.Doc size={13} />
+                    </span>
+                    <div className="src-body">
+                      <strong>{s.label}</strong>
+                      <span>{s.meta}</span>
+                    </div>
+                    {s.kind !== 'paste' && (
+                      <button
+                        className="src-remove"
+                        onClick={() => removeSource(s.id)}
+                        aria-label="Remove"
+                      >
+                        <Icon.Close size={12} />
+                      </button>
+                    )}
+                  </div>
+                ))}
+
+                {addingSource ? (
+                  <div className="src-add-row">
+                    <div className="seg-ctrl">
+                      {(
+                        [
+                          ['url', 'URL'],
+                          ['gdoc', 'Google Doc'],
+                          ['pdf', 'Upload PDF'],
+                          ['notion', 'Notion'],
+                        ] as const
+                      ).map(([k, lbl]) => (
+                        <button
+                          key={k}
+                          type="button"
+                          className={newKind === k ? 'on' : ''}
+                          onClick={() => setNewKind(k)}
+                        >
+                          {lbl}
+                        </button>
+                      ))}
+                    </div>
+                    {newKind === 'pdf' ? (
+                      <label className="pdf-drop">
+                        <input
+                          id="pdf-file-input"
+                          type="file"
+                          accept=".pdf"
+                          style={{ display: 'none' }}
+                          onChange={(e) => setNewVal(e.target.files?.[0]?.name || '')}
+                        />
+                        <Icon.Doc size={14} />
+                        <span>{newVal || 'Choose PDF or drop here'}</span>
+                      </label>
+                    ) : (
+                      <input
+                        className="src-input"
+                        placeholder={
+                          newKind === 'url'
+                            ? 'https://acme.com/handbook'
+                            : newKind === 'gdoc'
+                            ? 'docs.google.com/document/d/...'
+                            : 'notion.so/acme/...'
+                        }
+                        value={newVal}
+                        onChange={(e) => setNewVal(e.target.value)}
+                        autoFocus
+                      />
+                    )}
+                    <div className="hstack" style={{ gap: 6 }}>
+                      <button
+                        className="btn ghost"
+                        onClick={() => {
+                          setAddingSource(false);
+                          setNewVal('');
+                        }}
+                      >
+                        Cancel
+                      </button>
+                      <button className="btn secondary" onClick={addSource} disabled={ingesting}>
+                        {ingesting ? 'Adding…' : 'Add source'}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button className="src-add-btn" onClick={() => setAddingSource(true)}>
+                    <span className="plus">+</span>
+                    <span>Add a source</span>
+                    <span className="opts">URL · Google Doc · PDF · Notion</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {error && (
+              <div
+                className="callout"
+                style={{
+                  marginTop: 16,
+                  borderColor: 'var(--bad)',
+                  background: 'var(--bad-soft)',
+                }}
+              >
+                <div className="cicon">
+                  <Icon.Close size={13} />
                 </div>
-                <div className="mt-1.5 text-sm text-slate-700">
-                  <b>{curriculum.roleplayScenario.title}</b> — {curriculum.roleplayScenario.description}
+                <div className="cbody">
+                  <strong>Something went wrong</strong>
+                  {error}
                 </div>
               </div>
             )}
-          </section>
+
+            <div className="mgr-cta">
+              <span className="muted" style={{ fontSize: 12.5 }}>
+                {wordCount(doc)} words · {sources.length} source
+                {sources.length !== 1 ? 's' : ''} · tailored for {brief.level.toLowerCase()}{' '}
+                {brief.roleName}
+              </span>
+              <button
+                className="btn accent big"
+                onClick={generate}
+                disabled={phase === 'generating'}
+              >
+                <Icon.Sparkle size={14} />
+                {phase === 'generating' ? 'Generating curriculum…' : 'Generate 5-day curriculum'}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {phase === 'generating' && (
+          <div className="panel mgr-output" ref={outputRef}>
+            <div className="panel-head">
+              <h3>Generating…</h3>
+              <span className="eyebrow">STEP 3 · LIVE</span>
+            </div>
+            <div className="panel-body" style={{ padding: '20px 24px' }}>
+              <div className="output-grid">
+                <div>
+                  <div className="gen-log sm" ref={logRef} style={{ height: 220 }}>
+                    {log.map((l, i) => (
+                      <div key={i} className={'log-line ' + l.kind}>
+                        <span className="ts">{l.ts}</span>
+                        <span className="mark">{l.kind === 'done' ? '✓' : l.kind === 'error' ? '✗' : '›'}</span>
+                        <span>{l.text}</span>
+                      </div>
+                    ))}
+                    <span className="cursor" />
+                  </div>
+                </div>
+                <div>
+                  <div className="out-days">
+                    {days.map((d) => (
+                      <div key={d.num} className="day-stream sm">
+                        <strong>
+                          Day {d.num} · {d.title}
+                        </strong>
+                        <span className="muted">
+                          {d.modules} modules · 3-question quiz
+                          {d.practice ? ' · practice' : ''}
+                        </span>
+                      </div>
+                    ))}
+                    {days.length === 0 && (
+                      <div className="muted" style={{ fontSize: 12, padding: '6px 2px' }}>
+                        Days appear here as Claude streams…
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         )}
-      </main>
-    </>
+
+        {phase === 'done' && curriculum && (
+          <CourseEditor
+            curriculum={curriculum}
+            onBack={() => {
+              setPhase('idle');
+              setLog([]);
+              setDays([]);
+              setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 50);
+            }}
+            onPreviewAsLearner={openAsLearner}
+          />
+        )}
+      </div>
+    </div>
   );
 }
 
-function DayCard({ day }: { day: Curriculum['days'][number] }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-      <button
-        onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center justify-between px-4 py-3 hover:bg-slate-50 transition"
-      >
-        <div className="flex items-center gap-3 text-left">
-          <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-semibold text-sm">
-            {day.dayNumber}
-          </div>
-          <div>
-            <div className="font-medium text-slate-900">{day.title}</div>
-            <div className="text-xs text-slate-500">{day.subtitle}</div>
-          </div>
-        </div>
-        {open ? (
-          <ChevronDown className="w-4 h-4 text-slate-400" />
-        ) : (
-          <ChevronRight className="w-4 h-4 text-slate-400" />
-        )}
-      </button>
-      {open && (
-        <div className="px-4 pb-4 border-t border-slate-100">
-          <ul className="mt-3 space-y-1.5">
-            {day.modules?.map((m) => (
-              <li key={m.id} className="text-sm text-slate-700 flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
-                {m.title}
-                <span className="text-slate-400">· {m.duration}</span>
-                {m.isPractice && (
-                  <span className="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-xs">
-                    practice
-                  </span>
-                )}
-              </li>
-            ))}
-            <li className="text-sm text-slate-500 italic mt-2">
-              Quiz · {day.quiz?.questions?.length ?? 0} questions
-            </li>
-          </ul>
-        </div>
-      )}
-    </div>
-  );
+function ts() {
+  const d = new Date();
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+function pad(n: number) {
+  return String(n).padStart(2, '0');
+}
+function wordCount(s: string) {
+  return s.trim() ? s.trim().split(/\s+/).length : 0;
+}
+function combinedText(sources: Source[], pastedDoc: string) {
+  const parts: string[] = [];
+  if (pastedDoc.trim()) parts.push(pastedDoc.trim());
+  for (const s of sources) {
+    if (s.kind === 'paste') continue; // already in pastedDoc
+    if (s.text) parts.push(`--- Source: ${s.label} (${s.meta}) ---\n${s.text}`);
+  }
+  return parts.join('\n\n');
 }

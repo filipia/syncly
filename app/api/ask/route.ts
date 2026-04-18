@@ -4,12 +4,12 @@ import { askSystem } from '@/lib/prompts';
 export const maxDuration = 60;
 
 export async function POST(req: Request) {
-  const { question, doc, role, history } = await req.json();
+  const { question, doc, role, company, history } = await req.json();
   const stream = await claudeStream(
     [
       {
         type: 'text',
-        text: askSystem(doc, role),
+        text: askSystem(doc, role, company),
         cache_control: { type: 'ephemeral' },
       },
     ],

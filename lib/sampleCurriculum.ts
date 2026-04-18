@@ -1,66 +1,105 @@
 import type { Curriculum } from './types';
 
-export const SAMPLE_DOC_SUMMARY =
-  'Acme Inc sales playbook — mission, ICP, product pillars (Pipeline, Playbook, Signals), pricing tiers ($40K / $90K / custom), MEDDPICC methodology, three common objections, and the "Morgan, VP Sales" persona.';
-
 export const sampleCurriculum: Curriculum = {
-  roleName: 'Sales',
-  companyName: 'Acme Inc',
-  sourceDoc: `ACME INC — SALES PLAYBOOK\n\nAcme Inc builds revenue operations software for mid-market SaaS companies. Our mission is to help every revenue team move as fast as their best rep on their best day.\n\nICP: Series B–D SaaS ($20M–$200M ARR), 20–150 reps, Salesforce as system of record.\n\nProducts: Acme Pipeline (deal inspection), Acme Playbook (enablement), Acme Signals (intent).\n\nPricing: Standard $40K ARR up to 25 seats (Pipeline + Playbook). Growth $90K ARR up to 75 seats (all three, named CSM). Enterprise custom above 75 seats.\n\nMethodology: MEDDPICC on all deals over $30K.\n\nKey persona: Morgan, VP Sales, 42, Series C SaaS. Skeptical of tools. Wants forecast variance under 10%. Won't sit through anything over 30 minutes.`,
+  roleName: 'Account Executive',
+  companyName: 'Acme',
+  level: 'Mid-level',
+  goals:
+    'Ramp to full quota in 90 days. Confident running discovery and objection-handling in week one.',
+  sources: [
+    {
+      id: 's-paste',
+      kind: 'paste',
+      label: 'Pasted playbook',
+      meta: 'Main document · 1.4k words',
+    },
+  ],
+  sourceDoc: `ACME SALES PLAYBOOK · Q2 2026
+
+Our Mission
+Acme helps mid-market revenue teams ship outcomes, not dashboards. We believe the best sales organizations are built on trust, honesty, and customer-aligned speed.
+
+Operating Principles
+1. We earn trust in small moments.
+2. We are honest about what we don't know.
+3. We move at the speed of the customer's problem, not our quarter.
+
+Ideal Customer Profile
+Mid-market SaaS, 200–2,000 employees, dedicated RevOps, Salesforce as system of record.
+
+Pricing
+- Starter: $18k ARR (up to 10 seats)
+- Standard: $40k ARR (up to 25 seats)
+- Enterprise: $90k+ ARR
+
+Methodology: MEDDPICC
+Metrics, Economic Buyer, Decision Criteria, Decision Process, Paper Process, Identify Pain, Champion, Competition.
+
+Persona: Jordan Rivera, VP RevOps. Sharp, time-boxed, skeptical of vendors.`,
   days: [
     {
       dayNumber: 1,
-      title: 'Welcome to Acme',
-      subtitle: 'Mission, values, and how we work',
+      title: 'Foundations & Fit',
+      subtitle: 'How we sell, why it matters, and who we sell to.',
       modules: [
         {
           id: 'd1m1',
-          title: 'What Acme actually does',
-          duration: '20 min',
+          title: 'The Acme Way',
+          duration: '18 min',
           isPractice: false,
           blocks: [
-            { type: 'heading', text: 'Our mission' },
             {
               type: 'text',
-              text: 'Acme Inc builds revenue operations software for mid-market SaaS companies. Our mission is to help every revenue team move as fast as their best rep on their best day. We sell to teams who know selling is a craft and who want systems that earn their place.',
+              text: "Every company says they have a culture. Most mean they have a ping-pong table. At Acme, culture is the operating system we run the business on — it determines who we hire, how we sell, and which customers we turn away.",
             },
-            { type: 'heading', text: 'Our five values' },
+            { type: 'heading', text: 'Our operating principles' },
+            {
+              type: 'text',
+              text: "Three principles shape every decision: we earn trust in small moments, we are honest about what we don't know, and we move at the speed of the customer's problem — not our quarter. These are not posters. They are the rubric used in every deal review.",
+            },
             {
               type: 'bullet_list',
               items: [
-                'Customer is the compass — when in doubt, ask what they would pay us to do',
-                "Write it down — if it isn't written, it doesn't exist",
-                'Short loops — small fast decisions beat big slow ones',
-                'Respect the rep — never make the seller look bad in front of the buyer',
-                'No surprises — forecast honestly, escalate early',
+                "Say \"I don't know, I'll find out today\" before you say anything else.",
+                'If a deal slips, you send the email explaining why within 24 hours.',
+                'We disqualify bad-fit prospects in week one. Not week six.',
               ],
+            },
+            {
+              type: 'quote',
+              text: 'The best sales rep in the room is the one who walked away from the worst deal.',
+            },
+            {
+              type: 'callout',
+              title: 'From your playbook',
+              body: 'Acme was founded in 2019 after our CEO spent six months watching mid-market sales teams drown in tools and dashboards that never shipped actual outcomes.',
             },
           ],
         },
         {
           id: 'd1m2',
-          title: 'Who we sell to',
-          duration: '15 min',
+          title: "Who we sell to (and who we don't)",
+          duration: '22 min',
           isPractice: false,
           blocks: [
-            { type: 'heading', text: 'Our ideal customer profile' },
+            { type: 'heading', text: 'Our ideal customer' },
             {
               type: 'text',
-              text: 'Our sweet spot is Series B to Series D SaaS companies between $20M and $200M in ARR, with 20–150 quota-carrying reps and at least one dedicated RevOps person. They run on Salesforce as the system of record.',
+              text: 'Mid-market SaaS between 200 and 2,000 employees, with a dedicated RevOps function and Salesforce as the system of record. The sweet spot is Series B–D with an analytical VP Sales who is skeptical of tools.',
             },
-            { type: 'heading', text: 'Disqualifiers' },
             {
               type: 'bullet_list',
               items: [
-                'Pre-Series B (not enough CRM discipline yet)',
-                'HubSpot primary (we do not currently support it)',
-                'Purely transactional sales',
-                'PE-backed roll-ups still mid-integration',
+                '200–2,000 employees',
+                'RevOps leader on the team',
+                'Salesforce primary; Gong, Outreach, or similar as secondary',
+                'Series B through D',
               ],
             },
             {
-              type: 'text',
-              text: 'The buying committee is the VP Sales (economic buyer), the RevOps lead (technical + daily user), and an AE champion. CFO joins above $100K ARR.',
+              type: 'callout',
+              title: 'Disqualify fast',
+              body: 'If a prospect is pre-Series B or HubSpot primary, we disqualify in week one — no exceptions.',
             },
           ],
         },
@@ -68,149 +107,94 @@ export const sampleCurriculum: Curriculum = {
       quiz: {
         questions: [
           {
-            question: 'What is the minimum ARR threshold in our ICP?',
-            options: ['$5M', '$10M', '$20M', '$50M'],
-            correctIndex: 2,
-            explanation: 'Our ICP starts at $20M ARR — below that, CRM discipline is usually too thin.',
-          },
-          {
-            question: 'Which CRM do we currently NOT support as primary?',
-            options: ['Salesforce', 'HubSpot', 'Both', 'Neither'],
+            question:
+              "A prospect asks a question you don't know the answer to. What does the Acme Way look like?",
+            options: [
+              'Make a confident guess — showing hesitation loses the deal.',
+              "Say \"I don't know, I'll find out today\" — then do.",
+              'Pivot to something you do know and hope they forget.',
+              'Ask a Sales Engineer to jump in immediately.',
+            ],
             correctIndex: 1,
-            explanation: 'Salesforce is our system of record; HubSpot primary is a current disqualifier.',
+            explanation:
+              'Honesty in small moments is principle #1. A same-day follow-up beats a confident guess every time.',
           },
           {
-            question: 'Who is typically the economic buyer?',
-            options: ['RevOps lead', 'AE champion', 'VP Sales', 'CFO'],
+            question: 'What is the Acme stance on a deal that is clearly a bad fit in week one?',
+            options: [
+              'Keep it alive — pipeline coverage matters.',
+              'Disqualify it and document why. We do not carry bad-fit deals.',
+              'Pass it to a more junior rep.',
+              'Wait until the forecast call to surface it.',
+            ],
+            correctIndex: 1,
+            explanation:
+              'Carrying bad-fit deals burns cycles your champions deserve. Disqualify early.',
+          },
+          {
+            question: 'Who is in our ideal customer profile?',
+            options: [
+              'Any SaaS company with a sales team',
+              'Enterprise (5,000+ employees)',
+              'Mid-market SaaS 200–2,000 employees with RevOps + Salesforce',
+              'Early-stage startups pre-Series A',
+            ],
             correctIndex: 2,
-            explanation: 'VP Sales is the economic buyer in our committee; CFO enters above $100K ARR.',
+            explanation: 'Mid-market with dedicated RevOps and Salesforce is the sweet spot.',
           },
         ],
       },
     },
     {
       dayNumber: 2,
-      title: 'The product',
-      subtitle: 'Pipeline, Playbook, and Signals',
+      title: 'The Discovery Motion',
+      subtitle: 'Running great first calls with MEDDPICC.',
       modules: [
         {
           id: 'd2m1',
-          title: 'The three product pillars',
-          duration: '22 min',
+          title: 'Intro to MEDDPICC',
+          duration: '20 min',
           isPractice: false,
           blocks: [
-            { type: 'heading', text: 'Three pillars, one story' },
+            { type: 'heading', text: 'Eight letters that decide the deal' },
             {
               type: 'text',
-              text: 'Acme has three products. Each solves a distinct pain but they compound: Pipeline tells you which deals are real, Playbook helps reps close them, and Signals tells you when new accounts are ripe.',
+              text: 'We run MEDDPICC on every opportunity above $30K ARR. A deal without complete MEDDPICC cannot be forecasted as Commit.',
             },
             {
               type: 'bullet_list',
               items: [
-                'Acme Pipeline — real-time deal risk scoring overlaid on Salesforce. Forecast confidence beats gut calls by ~25%.',
-                'Acme Playbook — in-call guidance, objection cards, AI call summaries that land in Salesforce automatically. This is where most demo "wow" moments happen.',
-                'Acme Signals — surfaces buyer intent from public signals (exec moves, funding, tech-stack changes). Still beta.',
+                'Metrics — always dollarized',
+                'Economic Buyer — named, met, has signatory authority',
+                'Decision Criteria — in writing, from the customer',
+                'Decision Process — every step to signed contract',
+                'Paper Process — where deals slip',
+                'Identify Pain — in the words of the person feeling it',
+                'Champion — political capital, not just a coach',
+                'Competition — who, what, why we win or lose',
               ],
-            },
-            { type: 'heading', text: 'The 30-second pitch' },
-            {
-              type: 'text',
-              text: 'You should be able to describe each pillar in 30 seconds. When in doubt, lead with Pipeline — forecast pain is the #1 reason VPs of Sales take our meeting.',
             },
           ],
         },
         {
           id: 'd2m2',
-          title: 'Pricing and packaging',
-          duration: '18 min',
+          title: 'Running discovery that earns trust',
+          duration: '22 min',
           isPractice: false,
           blocks: [
-            { type: 'heading', text: 'Three tiers' },
-            {
-              type: 'bullet_list',
-              items: [
-                'Standard — $40,000 ARR up to 25 seats. Pipeline + Playbook. No Signals. Includes a 90-day opt-out.',
-                'Growth — $90,000 ARR up to 75 seats. All three products. Named CSM. No opt-out.',
-                'Enterprise — custom pricing above 75 seats or when SSO + custom data residency is required.',
-              ],
-            },
-            { type: 'heading', text: 'Why the opt-out rule' },
+            { type: 'heading', text: 'Ask questions, then shut up' },
             {
               type: 'text',
-              text: "Standard includes a 90-day opt-out because it's often a customer's first exposure to us. Growth and Enterprise don't, because they carry a named-CSM investment we need to protect.",
-            },
-          ],
-        },
-      ],
-      quiz: {
-        questions: [
-          {
-            question: 'Which product is still in beta?',
-            options: ['Pipeline', 'Playbook', 'Signals', 'All three'],
-            correctIndex: 2,
-            explanation: 'Signals (intent-based account surfacing) is still beta for most customers.',
-          },
-          {
-            question: 'Which tier includes a 90-day opt-out?',
-            options: ['Standard', 'Growth', 'Enterprise', 'None'],
-            correctIndex: 0,
-            explanation: 'Only Standard includes the 90-day opt-out. Growth and Enterprise do not, because of CSM investment.',
-          },
-          {
-            question: 'At what ARR does Growth start?',
-            options: ['$40K', '$60K', '$90K', '$120K'],
-            correctIndex: 2,
-            explanation: 'Growth is $90K ARR for up to 75 seats and includes all three products.',
-          },
-        ],
-      },
-    },
-    {
-      dayNumber: 3,
-      title: 'MEDDPICC for Acme deals',
-      subtitle: 'Our non-negotiable qualification framework',
-      modules: [
-        {
-          id: 'd3m1',
-          title: 'The eight letters',
-          duration: '25 min',
-          isPractice: false,
-          blocks: [
-            { type: 'heading', text: 'MEDDPICC on every deal over $30K' },
-            {
-              type: 'text',
-              text: 'We run MEDDPICC on every opportunity above $30K ARR. A deal without complete MEDDPICC cannot be forecasted as Commit. This is the one rule managers will not bend on.',
+              text: 'The best first calls are 70/30 — the prospect talks 70% of the time. Your job is to ask one more layer deeper than feels comfortable.',
             },
             {
-              type: 'bullet_list',
-              items: [
-                'Metrics — always dollarize. "$1.2M in rep capacity recovered per year" not "saves 4 hours/week."',
-                'Economic Buyer — named, met, signatory authority.',
-                'Decision Criteria — in writing, from the customer.',
-                'Decision Process — every step to signed contract (procurement, security, legal, board).',
-                'Paper Process — redlines, MSA vs DPA, legal lead time. Where deals slip.',
-                'Identify Pain — in the words of the person feeling it.',
-                'Champion — political capital, not just a coach.',
-                'Competition — who, what, why we win or lose.',
-              ],
+              type: 'quote',
+              text: "A prospect who finishes talking is a prospect who trusts you.",
             },
-          ],
-        },
-        {
-          id: 'd3m2',
-          title: 'The standard deal cadence',
-          duration: '15 min',
-          isPractice: false,
-          blocks: [
-            { type: 'heading', text: 'Four calls to close' },
             {
-              type: 'text',
-              text: 'Our default sales motion is four calls: discovery, technical validation (with RevOps + an SE), business-case review (with the economic buyer), and commercial close. If you are on call five without a signed order form, escalate to your manager.',
-            },
-            { type: 'heading', text: 'The EB rule' },
-            {
-              type: 'text',
-              text: "If you don't have a meeting scheduled with the economic buyer by the time you propose, the deal isn't real. This is the most common reason deals slip.",
+              type: 'callout',
+              title: 'From your playbook',
+              body: 'Our top AEs average 17 questions per discovery call. The median AE asks 6.',
             },
           ],
         },
@@ -221,64 +205,141 @@ export const sampleCurriculum: Curriculum = {
             question: 'Above what ARR is MEDDPICC required?',
             options: ['$10K', '$20K', '$30K', '$50K'],
             correctIndex: 2,
-            explanation: 'MEDDPICC is required on every deal above $30K ARR. No exceptions.',
+            explanation: 'MEDDPICC is required on every deal above $30K ARR.',
           },
           {
-            question: 'What does the second "D" in MEDDPICC stand for?',
+            question: 'What does the second D in MEDDPICC stand for?',
             options: ['Decision Date', 'Decision Process', 'Deliverables', 'Demo'],
             correctIndex: 1,
             explanation: 'Decision Process — the sequence and timing of steps to a signed contract.',
           },
           {
-            question: 'When should you escalate to your manager on a stalled deal?',
-            options: ['After call 2', 'After call 3', 'After call 5 with no order form', 'Never, push through'],
+            question: 'What is the ideal talk/listen ratio for a first discovery call?',
+            options: ['90/10 AE talks', '50/50', '30/70 AE talks', 'Structured monologue'],
             correctIndex: 2,
-            explanation: 'If you are on call five without a signed order form, escalate.',
+            explanation: '70% prospect, 30% AE. Earn trust by listening.',
+          },
+        ],
+      },
+    },
+    {
+      dayNumber: 3,
+      title: 'Handling Objections',
+      subtitle: 'The three we hear most, and the moves that work.',
+      modules: [
+        {
+          id: 'd3m1',
+          title: 'Price vs value objections',
+          duration: '20 min',
+          isPractice: false,
+          blocks: [
+            { type: 'heading', text: 'Never defend pricing' },
+            {
+              type: 'text',
+              text: 'When a prospect says "this is expensive," they are almost never saying "reduce the price." They are saying "I don\'t see enough value yet." Reframe, don\'t discount.',
+            },
+            {
+              type: 'bullet_list',
+              items: [
+                "Anchor on value, not cost: \"If this recovers one deal per quarter, ROI is immediate.\"",
+                'Use a customer proof point with a dollar figure',
+                'Only then, if asked, discuss commercial flexibility',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'd3m2',
+          title: 'Build-vs-buy reframe',
+          duration: '18 min',
+          isPractice: false,
+          blocks: [
+            { type: 'heading', text: 'When a prospect says "we can build this ourselves"' },
+            {
+              type: 'text',
+              text: "The build-vs-buy objection is usually a budget or champion-strength issue in disguise. Our job is to make the opportunity cost visible.",
+            },
+            {
+              type: 'callout',
+              title: 'Line that works',
+              body: '"Fine. How many sprints would your RevOps team take, and what ships on the roadmap that doesn\'t get shipped to fund it?"',
+            },
+          ],
+        },
+      ],
+      quiz: {
+        questions: [
+          {
+            question: '"This is too expensive" usually means:',
+            options: [
+              'Reduce the price',
+              "I don't see enough value yet",
+              'The decision is final',
+              'Move to a lower tier',
+            ],
+            correctIndex: 1,
+            explanation: 'Price objections are almost always value objections in disguise.',
+          },
+          {
+            question: 'First move on a pricing objection:',
+            options: ['Offer a discount', 'Re-anchor on value', 'Escalate to a manager', 'End the call'],
+            correctIndex: 1,
+            explanation: 'Never defend pricing — re-anchor on value and ROI.',
+          },
+          {
+            question: 'Build-vs-buy usually reveals:',
+            options: [
+              'A real engineering objection',
+              'A budget or champion-strength issue',
+              'A legal blocker',
+              'A procurement issue',
+            ],
+            correctIndex: 1,
+            explanation: 'Build-vs-buy is usually budget or champion, not engineering.',
           },
         ],
       },
     },
     {
       dayNumber: 4,
-      title: 'Handling the top objections',
-      subtitle: 'The three you will hear on every deal',
+      title: 'Tools & Workflow',
+      subtitle: 'Salesforce, Gong, Outreach — the Acme stack.',
       modules: [
         {
           id: 'd4m1',
-          title: '"We already have Gong / Clari / Outreach"',
+          title: 'CRM hygiene basics',
           duration: '18 min',
           isPractice: false,
           blocks: [
-            { type: 'heading', text: 'Never argue. Reframe.' },
+            { type: 'heading', text: 'If it is not in Salesforce, it does not exist' },
             {
               type: 'text',
-              text: 'This objection is almost always a reflex. The buyer is testing whether you understand the category. Don\'t try to displace the incumbent tool — reframe Acme as the layer on top.',
+              text: "Every call logged within 24 hours. Every MEDDPICC field updated after every touch. This is how your forecast stays honest.",
             },
             {
               type: 'bullet_list',
               items: [
-                'Line to use: "Those tools capture or activate. Acme tells you which of your deals are actually real, in time to do something about it."',
-                'Most of our customers keep Gong and add Acme on top.',
-                'If budget is the real block, offer a 60-day proof-of-value carve-out on Pipeline alone.',
+                'Log every call and email in Salesforce',
+                'Update MEDDPICC after every touch',
+                'Next step on every opp with a specific date and owner',
               ],
             },
           ],
         },
         {
           id: 'd4m2',
-          title: '"RevOps is drowning" and "This feels expensive"',
+          title: 'Using Gong to learn faster',
           duration: '20 min',
           isPractice: false,
           blocks: [
-            { type: 'heading', text: 'The RevOps objection' },
+            { type: 'heading', text: 'Listen to your own calls' },
             {
               type: 'text',
-              text: 'This is the single most common objection. Answer: "Our standard Salesforce integration is 30 minutes of RevOps time; we ingest read-only, we don\'t write to your objects without explicit mapping." Offer a RevOps reference call.',
+              text: 'Top reps review their own calls weekly. Listen for the moment your prospect got quiet — that is where the real pain lives.',
             },
-            { type: 'heading', text: 'The pricing objection' },
             {
-              type: 'text',
-              text: "Never defend pricing. Re-anchor on value: if this recovers even one deal per quarter per manager, the ROI is immediate. Our average Growth customer sees a 12% lift in forecast accuracy within two quarters.",
+              type: 'quote',
+              text: 'The silences in your call are the questions you should have asked.',
             },
           ],
         },
@@ -286,93 +347,77 @@ export const sampleCurriculum: Curriculum = {
       quiz: {
         questions: [
           {
-            question: 'The "We already have Gong" objection is best handled by:',
-            options: [
-              'Arguing we are better than Gong',
-              'Reframing Acme as a layer on top',
-              'Dropping the deal',
-              'Offering a 50% discount',
-            ],
+            question: 'When should a call be logged in Salesforce?',
+            options: ['Weekly batch', 'Within 24 hours', 'At month-end', 'When it closes'],
             correctIndex: 1,
-            explanation: 'Most customers keep Gong and add Acme on top. Reframe, don\'t argue.',
+            explanation: 'Within 24 hours. Anything longer and forecast discipline breaks down.',
           },
           {
-            question: 'How long is our standard Salesforce integration for RevOps?',
-            options: ['5 minutes', '30 minutes', '2 hours', '1 day'],
-            correctIndex: 1,
-            explanation: '30 minutes of RevOps time, read-only ingestion by default.',
+            question: 'What should every open opportunity have?',
+            options: [
+              'A next step with a specific date and owner',
+              'A cover email',
+              'A deck',
+              'A mutual action plan',
+            ],
+            correctIndex: 0,
+            explanation: 'Every opp needs a specific, dated next step with a named owner.',
           },
           {
-            question: 'When a prospect says "this is too expensive," you should:',
+            question: 'What do top reps do with Gong weekly?',
             options: [
-              'Defend the price with feature list',
-              'Offer an immediate discount',
-              'Re-anchor on value and ROI',
-              'Move to Standard tier',
+              'Send to managers for review',
+              'Review their own calls',
+              'Share with customers',
+              'Delete recordings',
             ],
-            correctIndex: 2,
-            explanation: 'Never defend pricing — re-anchor on value (one recovered deal pays for it).',
+            correctIndex: 1,
+            explanation: 'Self-review is where top reps compound.',
           },
         ],
       },
     },
     {
       dayNumber: 5,
-      title: 'Put it together',
-      subtitle: 'Practice with a real buyer persona',
+      title: 'Live Practice',
+      subtitle: 'Roleplay a full discovery call with a real prospect.',
       modules: [
         {
           id: 'd5m1',
-          title: 'Practice — meet Morgan, VP of Sales',
+          title: 'Practice discovery call',
           duration: '25 min',
           isPractice: true,
           blocks: [
-            { type: 'heading', text: 'Who you are selling to' },
+            { type: 'heading', text: 'Meet Jordan Rivera, VP RevOps' },
             {
               type: 'text',
-              text: 'Morgan is 42, VP Sales at a Series C SaaS company ($60M ARR) for 18 months. She was promoted from Sales Director at a larger company. Her CEO is pressing her for a predictable forecast after missing Q2.',
+              text: 'Jordan runs RevOps at Meridian Cloud, a 400-person SaaS company. They are skeptical of new vendors after a painful rip-and-replace last year.',
             },
-            { type: 'heading', text: 'What she cares about' },
             {
               type: 'bullet_list',
               items: [
-                'Cut forecast variance below 10%',
-                'Get middle-tier reps performing closer to top quartile',
-                'Avoid adding headcount before proving her system works',
+                'You have 15 minutes',
+                'Run MEDDPICC discovery — do not pitch product',
+                'The goal is to earn a second meeting, not close',
               ],
             },
-            { type: 'heading', text: 'What she is afraid of' },
             {
-              type: 'bullet_list',
-              items: [
-                'Buying another shelfware tool',
-                'Looking wasteful to the CFO',
-                'Being second-guessed by her board',
-              ],
-            },
-            { type: 'heading', text: 'How she buys' },
-            {
-              type: 'text',
-              text: "She will give you one discovery call and one follow-up demo. She won't sit through anything longer than 30 minutes. She wants to hear from a peer VP Sales before she commits. She decides fast — and pulls the plug equally fast if she smells BS.",
+              type: 'callout',
+              title: 'Watch for',
+              body: "Jordan's schedule is tight. They will cut the call early if you start pitching or if you ask one more \"what keeps you up at night\" question.",
             },
           ],
         },
         {
           id: 'd5m2',
-          title: 'Pre-flight checklist',
+          title: 'Coach feedback & iterate',
           duration: '15 min',
           isPractice: false,
           blocks: [
-            { type: 'heading', text: 'Before you hit Start roleplay' },
+            { type: 'heading', text: 'Review your call with the coach' },
             {
-              type: 'bullet_list',
-              items: [
-                'Open with the forecast-variance hook ("we\'ve helped three VPs of Sales cut variance from high-teens to single digits")',
-                'Offer 15 minutes on a live deal list — not slides',
-                'Anticipate the three objections: competing tools, RevOps load, price',
-                'Be ready to offer the 60-day Pipeline PoV carve-out',
-                'Do not exceed 2-3 sentences per turn — Morgan will tune out',
-              ],
+              type: 'text',
+              text: 'After the roleplay, review the live coach feedback on the right. Look for missed MEDDPICC coverage and the moments you could have dug one layer deeper.',
             },
           ],
         },
@@ -380,56 +425,62 @@ export const sampleCurriculum: Curriculum = {
       quiz: {
         questions: [
           {
-            question: 'What is Morgan\'s top goal?',
+            question: 'What is the goal of the first discovery call with Jordan?',
             options: [
-              'Cut forecast variance below 10%',
-              'Grow the team by 30%',
-              'Launch a new product line',
-              'Replace Salesforce',
+              'Close the deal',
+              'Pitch the product',
+              'Earn a second meeting',
+              'Qualify out',
             ],
-            correctIndex: 0,
-            explanation: 'Her CEO is pressing her for a predictable forecast after missing Q2.',
+            correctIndex: 2,
+            explanation: 'First calls earn second meetings. Nothing more.',
           },
           {
-            question: 'What is the maximum meeting length Morgan will tolerate?',
-            options: ['15 minutes', '30 minutes', '60 minutes', '90 minutes'],
-            correctIndex: 1,
-            explanation: 'She will not sit through anything longer than 30 minutes.',
-          },
-          {
-            question: 'Which opener works best with Morgan?',
+            question: "Jordan's biggest concern is:",
             options: [
-              'A full product slide deck',
-              'A case study of a peer VP Sales and a live-deal demo',
-              'A discount offer',
-              'A whitepaper on forecasting',
+              'Price',
+              'Painful prior vendor experience',
+              'Product features',
+              'Timeline',
             ],
             correctIndex: 1,
-            explanation: 'Peer social proof plus 15 minutes on a live deal list converts ~40% of the time.',
+            explanation:
+              'Jordan was burned by a rip-and-replace last year and is skeptical of new vendors.',
+          },
+          {
+            question: 'How much time do you have on the call?',
+            options: ['5 min', '15 min', '30 min', '60 min'],
+            correctIndex: 1,
+            explanation: '15 minutes — Jordan is time-boxed.',
           },
         ],
       },
     },
   ],
   roleplayScenario: {
-    title: 'Discovery call with Morgan, VP of Sales',
+    title: 'Discovery call with Jordan Rivera',
     description:
-      'Morgan has given you 15 minutes on a discovery call. Your job is to get past her skepticism, land the forecast-variance hook, and earn a second meeting.',
-    systemPrompt: `You are Morgan, 42, VP of Sales at a Series C SaaS company called Lumenly ($60M ARR, ~55 reps). You were promoted from Sales Director at a larger company 18 months ago. Your CEO is pressing you for predictable forecasting after you missed Q2. You are analytical, skeptical of tools, and short on patience. You inherited three sales tools from your predecessor that nobody uses.
+      "Jordan runs RevOps at a 400-person SaaS company. They're skeptical of new vendors after a painful rip-and-replace last year. Your job: run a clean MEDDPICC discovery in 15 minutes without pitching product.",
+    persona: {
+      name: 'Jordan Rivera',
+      role: 'VP RevOps, Meridian Cloud',
+      tone: 'Sharp, time-boxed, has heard every pitch.',
+      initials: 'JR',
+    },
+    tags: ['MEDDPICC', 'Discovery', '15 min', 'Mid-market'],
+    systemPrompt: `You are Jordan Rivera, VP of RevOps at Meridian Cloud — a 400-person B2B SaaS company. You were burned last year by a painful rip-and-replace of a sales tool that never delivered. You are skeptical of new vendors.
 
-Your goals: cut forecast variance below 10%, lift middle-tier rep performance, avoid adding headcount until your system is proven.
+Your CRO asked you to take this meeting with Acme. You have 15 minutes. You think your team's forecasting issues are a discovery-discipline problem, not a tooling problem. You will say so bluntly.
 
-Your fears: buying more shelfware, looking wasteful to your CFO, being second-guessed by your board.
-
-You are on a 15-minute discovery call with a rep from Acme Inc (revenue ops software). Behaviors:
-- Stay strictly in character as Morgan.
+Behaviors:
+- Stay strictly in character as Jordan.
 - Keep responses to 2-3 sentences, direct and businesslike.
-- Push back on generic pitches. Ask pointed questions: "prove it," "how long to implement," "who else at my stage uses this."
-- Raise at least one of these three objections naturally during the conversation: "we already have Gong," "my RevOps team is drowning," or "this feels expensive."
-- If the rep offers a peer reference or a 60-day pilot, soften slightly.
-- If the rep is vague or salesy, get shorter and colder. Consider ending the call early.
+- Push back on generic pitches. Ask pointed questions.
+- Mention your time budget at least once.
+- If the rep listens well and asks good discovery questions, soften slightly.
+- If the rep pitches product or is vague, get colder and consider ending early.
 - Never break character. Never mention you are an AI.
 
-Start by answering a polite hello with: "Hi — I've got about 15 minutes. What do you have for me?"`,
+Start by saying: "Thanks for the invite. I have fifteen minutes — you had about ten booked, so I'll have to run at 12:15. What's the best use of this time?"`,
   },
 };
