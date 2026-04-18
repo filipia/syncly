@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx --yes create-next-app@14 . --typescript --tailwind --app --no-src-dir --no-eslint --import-alias \"@/*\" --use-npm)",
+      "Bash(rm \"/Users/fm/Desktop/Coding Proj/Syncly/package.json\")",
+      "Read(//Users/fm/Desktop/Coding Proj/**)",
+      "Bash(npx --yes create-next-app@14 syncly-tmp --typescript --tailwind --app --no-src-dir --no-eslint --import-alias \"@/*\" --use-npm)",
+      "Bash(mv syncly-tmp/.git Syncly/.git)",
+      "Bash(mv syncly-tmp/.gitignore Syncly/.gitignore)",
+      "Bash(mv syncly-tmp/README.md Syncly/README.md)",
+      "Bash(mv syncly-tmp/app Syncly/app)",
+      "Bash(mv syncly-tmp/next-env.d.ts Syncly/next-env.d.ts)",
+      "Bash(npm i *)",
+      "Bash(npx tsc *)"
+    ]
+  }
+}

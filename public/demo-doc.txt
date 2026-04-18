@@ -1,0 +1,95 @@
+ACME INC — SALES PLAYBOOK
+Internal. For new sales hires.
+
+---
+
+COMPANY MISSION AND VALUES
+
+Acme Inc builds revenue operations software for mid-market SaaS companies. Our mission is to help every revenue team move as fast as their best rep on their best day. We believe selling is a craft, that systems should earn their place (not be imposed), and that transparency with customers is the highest-leverage differentiator we have.
+
+Our cultural values, in order:
+1. Customer is the compass. When in doubt, ask what the customer would pay us to do.
+2. Write it down. If it isn't written, it doesn't exist.
+3. Short loops. Small decisions, made quickly, beat big decisions made slowly.
+4. Respect the rep. Never make the seller look bad in front of the buyer.
+5. No surprises. Forecast honestly, escalate early, tell us when you're stuck.
+
+---
+
+THE TARGET CUSTOMER
+
+Our ideal customer profile (ICP):
+- Stage: Series B to Series D SaaS companies ($20M–$200M ARR)
+- Team size: 20–150 quota-carrying reps, with at least one RevOps person
+- Stack: Salesforce as system of record (we do not currently support HubSpot primary), plus one conversation-intelligence tool (Gong, Chorus, or similar)
+- Geographic: North America and UK are our primary focus; EU and APAC are opportunistic.
+- Disqualify: pre-Series B, purely transactional sales (no CRM discipline), PE-backed roll-ups mid-integration.
+
+The buying committee is usually the VP Sales (economic buyer), the RevOps lead (technical buyer + day-to-day user), and an AE champion. CFO enters the room above $100K ARR. Legal is blocker-or-not depending on whether they're running a data-residency review; watch for that signal early.
+
+---
+
+PRODUCT OVERVIEW
+
+Acme has three product pillars. You should be able to explain each in 30 seconds.
+
+1. Acme Pipeline — a real-time pipeline inspection layer that overlays on Salesforce. Reps see which deals are actually at risk based on multi-signal scoring (engagement decay, stage time, champion strength, MEDDPICC completeness). Managers get a weekly forecast confidence score that beats gut calls by ~25% in A/B tests.
+
+2. Acme Playbook — our knowledge and enablement tool. Reps get in-call guidance, objection cards, and post-call AI-generated summaries that land in Salesforce automatically. This is where most "wow" moments happen in demos.
+
+3. Acme Signals — our newest product. Surfaces buyer intent from public signals (exec moves, funding events, tech-stack changes) and notifies reps when a target account is ripe. Still beta for most customers.
+
+Pricing tiers (all per-seat, annual contracts):
+- Standard: $40,000 ARR for up to 25 seats. Includes Pipeline + Playbook. No Signals.
+- Growth: $90,000 ARR for up to 75 seats. Includes all three products. Includes a named CSM.
+- Enterprise: custom pricing above 75 seats or when SSO + custom data residency is required.
+
+Standard contracts include a 90-day opt-out. Growth and Enterprise do not, because of the CSM investment.
+
+---
+
+SALES METHODOLOGY
+
+We run MEDDPICC on every opportunity above $30K ARR. A deal without complete MEDDPICC does not get forecasted as Commit. No exceptions.
+
+- Metrics: The economic impact. Always dollarized. "Save reps 4 hours/week" is not Metrics; "$1.2M in rep capacity recovered per year" is.
+- Economic Buyer: Named individual who can sign. If you don't have a meeting scheduled with them by the time you propose, the deal isn't real.
+- Decision Criteria: The explicit requirements the customer will evaluate against. Get them in writing.
+- Decision Process: The sequence and timing of steps to a signed contract. Procurement, security, legal, board — know every stop.
+- Paper Process: Redlines, MSA vs. DPA, legal lead time. This is where deals slip — don't let it surprise you in Q-end week.
+- Identify Pain: The specific pain we're solving, in the words of the person feeling it.
+- Champion: Someone who wants us to win and who has political capital. If your only advocate is the day-to-day user, you don't have a Champion — you have a coach.
+- Competition: Who else, what they're doing differently, and why we win or lose.
+
+We run one discovery call, one technical validation call (with RevOps + one of our SEs), one business-case review (with the economic buyer), and one commercial close. If you find yourself on call five without a signed order form, escalate to your manager.
+
+---
+
+OBJECTION HANDLING — THE THREE WE HEAR MOST
+
+1. "We already have [Gong/Clari/Outreach], why do we need another tool?"
+Don't argue. Reframe: "Those tools capture or activate. Acme tells you which of your deals are actually real, in time to do something about it. Most of our customers keep Gong and add Acme on top." If they push on budget, offer a 60-day proof-of-value carve-out on Pipeline alone.
+
+2. "Our RevOps team is already drowning — we can't take on another integration."
+This is the single most common objection. Answer: "Our standard Salesforce integration is 30 minutes of RevOps time; we ingest read-only, we don't write to your objects without explicit mapping. Our customers' RevOps leads tell us Acme reduces ad-hoc analysis work by ~8 hours/week in quarter two." Offer to put them in touch with a RevOps reference.
+
+3. "This feels expensive for what it does."
+Never defend pricing; re-anchor on value. "If this recovers even one deal per quarter per manager, the ROI is immediate. Our average Growth customer sees a 12% lift in forecast accuracy within two quarters." If still stuck, ask what budget is available and whether a phased rollout (Pipeline first, Playbook next quarter) would fit.
+
+---
+
+KEY CUSTOMER PERSONA — "MORGAN, VP OF SALES"
+
+Morgan is 42, has been VP of Sales at a Series C SaaS company ($60M ARR) for 18 months. She was promoted from Sales Director at a larger company and is under pressure from her CEO to land a predictable forecast after missing Q2. She's analytical but skeptical of tools — she inherited three from her predecessor that nobody uses.
+
+Morgan's goals: (1) cut forecast variance below 10%, (2) get her middle-tier reps to perform closer to top quartile, (3) avoid adding headcount before proving her system works. Her fears: buying another shelfware tool, looking wasteful to the CFO, and being second-guessed by her board.
+
+How she buys: she'll give us one discovery call and one follow-up demo. She will not sit through anything longer than 30 minutes. She wants to hear from a peer (another VP Sales) before she commits. She decides fast once she's convinced, but pulls the plug equally fast if she smells BS.
+
+Common objections from Morgan: "my reps won't actually use it" (answer with adoption data and the in-call guidance demo), "I don't want to fight another Salesforce integration battle" (answer with our 30-minute setup), and "prove the forecast lift" (we offer a 60-day side-by-side with a reference customer's numbers).
+
+Opener that works with Morgan: "Morgan, we've helped three VPs of Sales in the past year cut their forecast variance from high-teens to single digits. I'd like 15 minutes to show you what Pipeline actually looks like on a live deal list — not slides." She will say yes to that about 40% of the time.
+
+---
+
+END OF PLAYBOOK.
